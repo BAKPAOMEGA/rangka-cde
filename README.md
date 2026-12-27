@@ -2,6 +2,8 @@
 
 Prototipe Common Data Environment (CDE) untuk proyek BIM, berbahasa Indonesia. Website ini dibuat untuk lomba dan berjalan langsung di browser, tanpa proses build. Data bersamanya memakai Supabase.
 
+Buka websitenya: https://bakpaomega.github.io/rangka-cde/
+
 ## Isi
 
 | Modul | Fungsi |
