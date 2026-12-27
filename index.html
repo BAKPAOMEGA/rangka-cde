@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Rangka CDE</title>
+<meta name="description" content="Rangka CDE, prototipe common data environment untuk proyek BIM: dokumen ISO 19650, model IFC 3D, clash, Timeliner 4D, dan lean construction.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Shantell+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="app.css"></head>
+<body class="auth">
+<div id="bar"><a href="#proyek" aria-label="Rangka, semua proyek"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h13v8H4M10 12l8 9"/></svg></i><b>Rangka</b><span>Common Data Environment</span></a></div>
+<button id="mod" data-a="mods:" aria-haspopup="true" aria-label="Pilih modul" type="button"></button>
+<header id="top"><button id="pn" data-a="pmenu:" aria-haspopup="true" type="button">Proyek</button><form id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cari file, isu, atau ElementId" aria-label="Cari"></form><div id="me"></div></header>
+<nav id="nav" aria-label="Menu utama"></nav>
+<main id="main" tabindex="-1"><p class="load">Memuat proyek…</p></main>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<div hidden><div id="vw"></div></div>
+<script type="module" src="app.js"></script>
+</body></html>
