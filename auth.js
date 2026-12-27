@@ -7,21 +7,25 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 async function hash(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
 import {figure} from './figures.js';
-export const users=()=>{const L=get('users',[]);if(L.some(x=>!x.id)){for(const x of L)x.id??=hex(crypto.getRandomValues(new Uint8Array(8)));set('users',L)}return L};
-export const current=()=>users().find(x=>x.u==get('session',''))||null;
-export const patch=(id,o)=>set('users',users().map(x=>x.id==id?{...x,...o}:x));
-export const logout=()=>set('session','');
+let R=null;/** akun lintas perangkat lewat Supabase */export const remote=x=>{R=x};
+export const users=()=>{if(R)return R.me?[R.me]:[];const L=get('users',[]);if(L.some(x=>!x.id)){for(const x of L)x.id??=hex(crypto.getRandomValues(new Uint8Array(8)));set('users',L)}return L};
+export const current=()=>R?R.me:users().find(x=>x.u==get('session',''))||null;
+export const patch=(id,o)=>R?R.patch(o):set('users',users().map(x=>x.id==id?{...x,...o}:x));
+export const logout=()=>R?R.logout():set('session','');
 export async function register({name,username,role,pass,pass2}){
   const u=username.trim().toLowerCase(),n=name.trim().replace(/\s+/g,' ');
   if(!/^[\p{L}][\p{L} .'-]{1,39}$/u.test(n))return{err:'Isi nama lengkap 2 sampai 40 huruf.',at:'name'};
   if(!/^[a-z0-9_.]{3,20}$/.test(u))return{err:'Username 3 sampai 20 karakter: huruf, angka, titik, atau garis bawah.',at:'username'};
+  if(R&&/^\.|\.$|\.\./.test(u))return{err:'Titik tidak boleh di awal, di akhir, atau berurutan.',at:'username'};
   if(users().some(x=>x.u==u))return{err:'Username ini sudah dipakai. Pilih yang lain.',at:'username'};
   if(pass.length<8)return{err:'Sandi minimal 8 karakter.',at:'pass'};
   if(pass!=pass2)return{err:'Kedua sandi belum sama.',at:'pass2'};
+  if(R)return R.register({u,name:n,role,pass});
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),user={id:hex(crypto.getRandomValues(new Uint8Array(8))),u,name:n,role,salt,hash:await hash(pass,salt)};
   set('users',[...users(),user]);set('session',u);return{user}}
 export async function login(username,pass){
   const u=username.trim().toLowerCase();if(!u||!pass)return{err:'Isi username dan sandi.',at:u?'pass':'username'};
+  if(R)return R.login(u,pass);
   const x=users().find(x=>x.u==u),h=await hash(pass,x?.salt||'0');
   if(!x||x.hash!=h)return{err:'Username atau sandi salah. Kalau belum punya akun di browser ini, daftar dulu.',at:'pass'};
   set('session',u);return{user:x}}
@@ -37,7 +41,7 @@ export function screen(mode,roles){const d=mode=='daftar';
   <label class="see"><input type="checkbox" id="showpw">Tampilkan sandi</label>
   <p class="err" role="alert" id="aerr"></p>
   <button class="go" data-a="authgo:">${d?'Buat akun':'Masuk'}</button>
-  <p class="note">Akun tersimpan di browser ini. Ini prototipe lomba, jadi jangan pakai sandi yang Anda gunakan di tempat lain.</p></div></div><p class="slogan">Model, jadwal, dan orang-orangnya dalam satu tempat.</p></div>`}
+  <p class="note">${R?'Akun ini bisa dipakai di perangkat mana pun. Catat sandinya, karena belum ada menu lupa sandi.':'Akun tersimpan di browser ini. Ini prototipe lomba, jadi jangan pakai sandi yang Anda gunakan di tempat lain.'}</p></div></div><p class="slogan">Model, jadwal, dan orang-orangnya dalam satu tempat.</p></div>`}
 
 // Gambar isometri rangka gedung dari Test.ifc. Di halaman masuk ia terbangun dari bawah ke atas.
 export function backdrop(c,m,still){

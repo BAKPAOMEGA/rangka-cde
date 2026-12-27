@@ -1,6 +1,6 @@
 # Rangka CDE
 
-Prototipe Common Data Environment (CDE) untuk proyek BIM, berbahasa Indonesia. Website ini dibuat untuk lomba dan berjalan langsung di browser, tanpa server dan tanpa proses build.
+Prototipe Common Data Environment (CDE) untuk proyek BIM, berbahasa Indonesia. Website ini dibuat untuk lomba dan berjalan langsung di browser, tanpa proses build. Data bersamanya memakai Supabase.
 
 ## Isi
 
@@ -32,11 +32,24 @@ Lalu buka `http://localhost:8000`.
 
 GitHub Pages untuk repositori privat memerlukan paket GitHub berbayar.
 
+## Menyambungkan ke Supabase
+
+Tanpa Supabase, semua data tersimpan di browser masing-masing. Dengan Supabase, akun, proyek, isu, jadwal, dan file terbagi ke semua anggota proyek.
+
+1. Buat proyek di [supabase.com](https://supabase.com).
+2. Buka **SQL Editor**, tempel seluruh isi `supabase/skema.sql`, lalu **Run**.
+3. Buka **Authentication**, bagian **Sign In / Providers**, pilih **Email**, lalu matikan **Confirm email**. Akun di sini memakai username, jadi tidak ada email yang bisa dikonfirmasi.
+4. Salin **Project URL** dan **Publishable key** ke `config.js`.
+
+Publishable key boleh terlihat di kode, karena yang melindungi data adalah aturan akses di `skema.sql`. Jangan pernah menaruh **secret key** atau **service_role** di repositori ini.
+
+Akun pertama yang masuk menjadi pemilik Proyek Test. Akun lain bergabung dengan kode undangan, lalu menunggu disetujui.
+
 ## Batasan
 
-- Di luar Claude, semua data (akun, proyek, isu, jadwal, file IFC) tersimpan di browser masing-masing. Data tidak berpindah ke perangkat atau orang lain.
-- Login dan hak akses belum menjadi pengaman data. Jangan pakai untuk dokumen rahasia, dan jangan pakai sandi yang sama dengan akun lain.
-- Supaya beberapa orang bisa bekerja di data yang sama, website ini perlu disambungkan ke layanan database, misalnya Supabase.
+- Belum ada menu lupa sandi, karena akun tidak memakai email. Sandi hanya bisa diganti pemilik lewat dasbor Supabase.
+- File di atas 50 MB tidak ikut dibagikan. Model IFC tetap dibagikan dalam versi ringan.
+- Bila `config.js` kosong, login hanya berlaku di satu browser dan belum menjadi pengaman data.
 - Jadwal, biaya, regu, isu, dan riwayat di Proyek Test adalah data contoh.
 - Volume hanya dihitung dari elemen bergeometri tertutup, jadi bukan dasar RAB.
 - IFC dan XML hasil ekspor belum dicoba di Revit, Navisworks, atau MS Project.
@@ -46,7 +59,8 @@ GitHub Pages untuk repositori privat memerlukan paket GitHub berbayar.
 | File | Isi |
 | --- | --- |
 | `index.html`, `app.css`, `app.js` | Kerangka halaman, tampilan, dan alur utama |
-| `auth.js` | Masuk, daftar akun, dan daftar proyek |
+| `auth.js` | Masuk dan daftar akun |
+| `config.js`, `supa.js`, `supabase/skema.sql` | Sambungan ke Supabase dan aturan aksesnya |
 | `viewer.js`, `gizmo.js`, `section.js` | Penampil 3D, kubus pandang, dan section box |
 | `model.js`, `props.js`, `fed.js` | Pembaca IFC, properti elemen, dan penggabungan model |
 | `edit.js`, `collab.js` | Edit model dan Model Collaboration |
@@ -61,5 +75,6 @@ GitHub Pages untuk repositori privat memerlukan paket GitHub berbayar.
 | [three.js](https://github.com/mrdoob/three.js) | 0.170.0 | MIT |
 | [web-ifc](https://github.com/ThatOpen/engine_web-ifc) | 0.0.77 | MPL 2.0 |
 | [PDF.js](https://github.com/mozilla/pdf.js) | 4.10.38 | Apache 2.0 |
+| [supabase-js](https://github.com/supabase/supabase-js) | 2.121.0 | MIT |
 
 Teks lisensinya ada di `vendor/lisensi`. Huruf Archivo dan Shantell Sans dimuat dari Google Fonts.
